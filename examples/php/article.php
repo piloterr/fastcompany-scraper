@@ -3,7 +3,7 @@
 // Usage: PILOTERR_API_KEY=your-key php article.php
 
 $params = http_build_query([
-    'query' => 'https://www.fastcompany.com',
+    'query' => 'https://www.fastcompany.com/91549056/ceo-survey-agentic-ai-promise-fears',
 ]);
 
 $ch = curl_init('https://api.piloterr.com/v2/fastcompany/article?' . $params);

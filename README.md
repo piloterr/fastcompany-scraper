@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Fast Company Scraper API by Piloterr – scrape Fast Company data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=fastcompany-scraper"><img src="images/banner.png" alt="Fast Company Scraper API by Piloterr – scrape Fast Company data as JSON" width="100%"></a>
 </p>
 
 # Fast Company Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=fastcompany-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Fast Company Scraper API** lets you extract public data from Fast Company as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Fast Company Article API** — Read one Fast Company story: headline, byline, timestamps, and paragraphs.
-- **Fast Company Search API** — List Fast Company stories from the front page or a keyword.
+- **Fast Company Article API** — Get the title, authors, dates, section, lead image and body paragraphs of a Fast Company article from its URL, for monitoring and research.
+- **Fast Company Search API** — List article links from the Fast Company front page or a section page, optionally filtered by words in the title, to follow business news.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Fast Company Article API](#fast-company-article-api) | `/v2/fastcompany/article` | 200 | Read one Fast Company story |
-| [Fast Company Search API](#fast-company-search-api) | `/v2/fastcompany/search` | 200 | List Fast Company stories from the front page or a keyword. |
+| [Fast Company Article API](#fast-company-article-api) | `/v2/fastcompany/article` | 200 | Get the title, authors, dates, section, lead image and body paragraphs of a Fast Company article from its URL, for monitoring and research. |
+| [Fast Company Search API](#fast-company-search-api) | `/v2/fastcompany/search` | 200 | List article links from the Fast Company front page or a section page, optionally filtered by words in the title, to follow business news. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=fastcompany-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Fast Company Article API
 
-Read one Fast Company story: headline, byline, timestamps, and paragraphs.
+Get the title, authors, dates, section, lead image and body paragraphs of a Fast Company article from its URL, for monitoring and research.
 
 `GET | POST https://api.piloterr.com/v2/fastcompany/article` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Fast Company story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Fast Company article URL. |
+| `query` | string | ✅ | URL of an article on fastcompany.com, or its path starting with a slash. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/fastcompany/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.fastcompany.com",
+        "query": "https://www.fastcompany.com/91549056/ceo-survey-agentic-ai-promise-fears",
     },
     timeout=120,
 )
@@ -84,10 +84,16 @@ print(json.dumps(data, indent=2, ensure_ascii=False)[:2000])
 type FastCompanyArticle = {
   url?: string;
   title?: string;
+  authors?: string[];
+  section?: string;
+  image_url?: string;
+  paragraphs?: string[];
+  updated_at?: string;
+  published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.fastcompany.com",
+  "query": "https://www.fastcompany.com/91549056/ceo-survey-agentic-ai-promise-fears",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/fastcompany/article?${params}`, {
@@ -108,7 +114,7 @@ POST https://api.piloterr.com/v2/fastcompany/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.fastcompany.com"}
+{"query": "https://www.fastcompany.com/91549056/ceo-survey-agentic-ai-promise-fears"}
 ```
 </details>
 
@@ -118,8 +124,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.fastcompany.com",
-  "title": "Stripe is the most underrated and influential company in the world"
+  "url": "https://www.fastcompany.com/91549056/ceo-survey-agentic-ai-promise-fears",
+  "title": "Exclusive: 34 CEOs on what thrills and terrifies them about agentic AI",
+  "authors": [
+    "example"
+  ],
+  "section": "Tech",
+  "image_url": "https://images.fastcompany.com/image/upload/f_webp,q_auto,c_fit/wp-cms-2/2026/05/p-1-91549056-how-ceos-approach-agentic-ai.jpg",
+  "paragraphs": [
+    "When businesses leaders think about AI right now, they’re thinking about how agentic tools will change the very nature of their work. “We…",
+    "As agentic tools get more sophisticated, they “expose how many organizations are still constrained by siloed data, fragmented ownership, …"
+  ],
+  "updated_at": "2026-07-14T02:21:32+00:00",
+  "published_at": "2026-07-13T10:30:00+00:00"
 }
 ```
 
@@ -127,12 +144,18 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
+| `url` | string | URL of the article that was read. |
+| `title` | string | Headline of the article. |
+| `authors` | string[] | Names of the authors. |
+| `section` | string | Editorial section, such as Tech. |
+| `image_url` | string | Address of the lead image. |
+| `paragraphs` | string[] | Article text, one entry per paragraph. |
+| `updated_at` | string | Last modification date and time, ISO 8601, when published. |
+| `published_at` | string | Publication date and time, ISO 8601. |
 
 ## Fast Company Search API
 
-List Fast Company stories from the front page or a keyword.
+List article links from the Fast Company front page or a section page, optionally filtered by words in the title, to follow business news.
 
 `GET | POST https://api.piloterr.com/v2/fastcompany/search` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -140,8 +163,8 @@ List Fast Company stories from the front page or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a Fast Company URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Words to find in front-page titles, or the URL of a fastcompany.com page to list. Empty for the front page. |
+| `page` | number | — | Page number, starting at 1, with up to 20 results per page. |
 
 ### Python example
 
@@ -154,7 +177,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/fastcompany/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.fastcompany.com",
+        "query": "design",
     },
     timeout=120,
 )
@@ -171,6 +194,7 @@ type FastCompanySearch = {
   results?: {
     url?: string;
     title?: string;
+    image_url?: string;
   }[];
   pagination?: {
     next?: unknown;
@@ -182,7 +206,7 @@ type FastCompanySearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.fastcompany.com",
+  "query": "design",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/fastcompany/search?${params}`, {
@@ -203,7 +227,7 @@ POST https://api.piloterr.com/v2/fastcompany/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.fastcompany.com"}
+{"query": "design"}
 ```
 </details>
 
@@ -215,16 +239,21 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.fastcompany.com",
-      "title": "Stripe is the most underrated and influential company in the world"
+      "url": "https://www.fastcompany.com/91571502/freelance-design-pricing-transparency-project-report",
+      "title": "1,273 designers tell all: Their rates, real pay, and how they really feel about AI",
+      "image_url": "https://images.fastcompany.com/image/upload/f_webp,c_fit,w_3840,q_auto/wp-cms-2/2026/07/design-sample-test.png"
+    },
+    {
+      "url": "https://www.fastcompany.com/91658630/5-steps-ai-agents-workflow-businesses",
+      "title": "HOW TO DESIGN AN AGENTIC WORKFLOW"
     }
   ],
   "pagination": {
     "next": null,
     "page": 1,
-    "per_page": 20,
-    "total_pages": 2,
-    "total_results": 40
+    "per_page": 2,
+    "total_pages": 1,
+    "total_results": 2
   }
 }
 ```
@@ -233,10 +262,11 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Article links: title, url and, when the page shows one, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `pagination` | object |  |
+| `results[].image_url` | string |  |
+| `pagination` | object | page, per_page, total_results, total_pages and next, which is null. |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -270,7 +300,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Fast Company plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Fast Company plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=fastcompany-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -286,11 +316,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/fastcompany/article` **200**, `/v2/fastcompany/search` **200**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/fastcompany/article` **200**, `/v2/fastcompany/search` **200**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=fastcompany-scraper) for plans.
 
 ### What data does the Fast Company API return?
 
-Each endpoint returns structured JSON: **Fast Company Article** — `url`, `title`; **Fast Company Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
+Each endpoint returns structured JSON: **Fast Company Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **Fast Company Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
 
 ### How do I paginate Fast Company results?
 
@@ -329,20 +359,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=fastcompany-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=fastcompany-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=fastcompany-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=fastcompany-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Fast Company is a trademark of its respective owner. This repository is not affiliated with or endorsed by Fast Company. Examples are released under the MIT license.</sub>

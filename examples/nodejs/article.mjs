@@ -2,7 +2,7 @@
 // Usage: PILOTERR_API_KEY=your-key node article.mjs
 
 const params = new URLSearchParams({
-  "query": "https://www.fastcompany.com",
+  "query": "https://www.fastcompany.com/91549056/ceo-survey-agentic-ai-promise-fears",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/fastcompany/article?${params}`, {
